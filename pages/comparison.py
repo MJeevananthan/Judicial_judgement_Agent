@@ -1,0 +1,96 @@
+import gradio as gr
+
+from config.settings import COURTS
+
+
+RESULT_TABS = [
+    ("Similarities", "Common Legal Principles", "Similarities will appear here."),
+    ("Differences", "Key Differences", "Differences will appear here."),
+    ("Legal Reasoning", "Court Reasoning", "Legal reasoning will appear here."),
+]
+
+
+def _judgment_card(title, upload_label):
+    with gr.Column(elem_classes=["comparison-card"]):
+        gr.HTML(f"<h3>{title}</h3>")
+        file = gr.File(
+            label=upload_label,
+            show_label=False,
+            file_types=[".pdf"],
+            elem_classes=["upload-zone"],
+            type="filepath"
+        )
+        court = gr.Dropdown(choices=COURTS, label="Court")
+    return file, court
+
+
+def create_comparison_page():
+
+    with gr.Column(
+        visible=False,
+        elem_classes=["content-panel", "comparison-page"]
+    ) as page:
+
+        gr.HTML("""
+        <div class="comparison-header">
+            <span class="section-label">Legal Research</span>
+            <h1 class="page-title">Judgment Comparison</h1>
+            <p class="page-description">
+                Compare court decisions and identify similarities,
+                differences and legal reasoning.
+            </p>
+        </div>
+        """)
+
+        with gr.Row():
+            judgment_a, court_a = _judgment_card("Judgment A", "Upload First Judgment")
+            judgment_b, court_b = _judgment_card("Judgment B", "Upload Second Judgment")
+
+        compare_btn = gr.Button(
+            "Compare Judgments",
+            elem_classes=["compare-button"]
+        )
+
+        comparison_status = gr.Markdown(
+            "Upload two judgments to prepare for comparison.",
+            elem_classes=["status-callout"]
+        )
+
+        gr.HTML("""
+        <div class="comparison-results-heading">
+            <span class="section-label">Comparison Output</span>
+            <h2>Comparative Analysis</h2>
+        </div>
+        """)
+
+        outputs = []
+        with gr.Tabs():
+            for tab, label, placeholder in RESULT_TABS:
+                with gr.Tab(tab):
+                    outputs.append(gr.Textbox(
+                        label=label,
+                        lines=10,
+                        interactive=False,
+                        placeholder=placeholder,
+                        elem_classes=["out-box"]
+                    ))
+
+    # COMPARISON HANDLER  (connect the comparison backend here)
+    def compare_judgments(file_a, file_b, court1, court2):
+
+        if not file_a or not file_b:
+            return "Please upload both judgment PDFs.", "", "", ""
+
+        pending = "Awaiting AI analysis."
+        return (
+            "✓ Both documents received. Backend comparison API integration is pending.",
+            pending, pending, pending
+        )
+
+    compare_btn.click(
+        fn=compare_judgments,
+        inputs=[judgment_a, judgment_b, court_a, court_b],
+        outputs=[comparison_status, *outputs]
+    )
+
+    return page
