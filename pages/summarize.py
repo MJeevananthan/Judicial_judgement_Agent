@@ -220,11 +220,26 @@ def create_summarize_page():
             msg = f"Analysis failed: {exc}"
             return msg, render_summary(court, case_no, date, category), msg, empty_citations
 
-        # Resolve the deciding court: user selection > trained Random Forest
-        # classifier > letterhead/filename detection. The resolved court is
-        # shown in the result chips and forced into the summary.
-        filename = str(file).rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
-        resolved_court = court or predict_court(text) or detect_court(text, filename)
+        # Resolve the deciding court.
+        # Priority: trained RF classifier > letterhead/filename detection.
+        # The user's dropdown selection is shown as a hint in the status
+        # but we always trust the trained model over manual selection,
+        # because users routinely leave the dropdown at its default value
+        # (e.g. "Supreme Court of India") which is wrong for High Court PDFs.
+        filename     = str(file).rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
+        rf_court     = predict_court(text)
+        rx_court     = detect_court(text, filename)
+        resolved_court = rf_court or rx_court or court or ""
+
+        user_mismatch = (
+            court and resolved_court and
+            court.lower() != resolved_court.lower()
+        )
+        mismatch_note = (
+            f" (you selected **{court}** but the document appears to be from "
+            f"**{resolved_court}** — using the detected court)"
+            if user_mismatch else ""
+        )
 
         meta = {
             "court"         : resolved_court,
@@ -254,7 +269,7 @@ def create_summarize_page():
         court_note = resolved_court or "court not identified"
 
         return (
-            f"Analysis complete — deciding court identified as {court_note}.",
+            f"Analysis complete — deciding court: **{court_note}**.{mismatch_note}",
             render_summary(resolved_court, case_no, date, category, summary),
             findings,
             citations,
