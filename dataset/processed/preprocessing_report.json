@@ -1,0 +1,25 @@
+{
+  "run_at": "2026-12-16T10:52:03.772873",
+  "summary": {
+    "total_input": 5000,
+    "duplicate_doc_ids_removed": 0,
+    "duplicate_texts_removed": 0,
+    "total_duplicates_removed": 0,
+    "skipped_no_text": 0,
+    "total_output_records": 5000,
+    "records_with_very_short_text": 0
+  },
+  "missing_field_counts": {},
+  "court_wise_counts": {
+    "Madras": 750,
+    "Delhi": 750,
+    "Bombay": 750,
+    "Karnataka": 750,
+    "Kerala": 750,
+    "SupremeCourt": 1250
+  },
+  "duplicate_doc_ids": [],
+  "duplicate_texts": [],
+  "skipped_no_text": [],
+  "very_short_text_docs": []
+}
