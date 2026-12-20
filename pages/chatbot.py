@@ -201,7 +201,7 @@ def create_chatbot_page():
 
     def finish_reply(messages):
 
-        from modules.rag_service import answer_question
+        from modules.chatbot import chat_reply
 
         messages = list(messages or [])
 
@@ -216,7 +216,7 @@ def create_chatbot_page():
             return messages, render_chat(messages)
 
         try:
-            reply = _format_reply(answer_question(question))
+            reply = _format_reply(chat_reply(messages, question))
         except Exception as exc:
             reply = f"AI backend error: {exc}"
 
