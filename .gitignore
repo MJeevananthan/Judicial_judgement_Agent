@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+venv/
+env/
+.env/
+
+# Pytest
+.pytest_cache/
+
+# VS Code
+.vscode/
+
+# Large output files — too big for git
+output/processed_chunks.json
+
+# Dataset — not committed (too large)
+dataset/processed/cleaned_judgments.jsonl
