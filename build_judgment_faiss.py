@@ -4,11 +4,11 @@ import numpy as np
 import pandas as pd
 import faiss
 
-EMBEDDINGS_FILE = r"data set/processed/judgment_embeddings.npy"
-METADATA_FILE = r"data set/processed/judgment_embeddings_metadata.csv"
+EMBEDDINGS_FILE = r"dataset/processed/judgment_embeddings.npy"
+METADATA_FILE = r"dataset/processed/judgment_embeddings_metadata.csv"
 
-INDEX_FILE = r"data set/processed/judgment_faiss.index"
-INDEX_METADATA_FILE = r"data set/processed/judgment_faiss_metadata.csv"
+INDEX_FILE = r"dataset/processed/judgment_faiss.index"
+INDEX_METADATA_FILE = r"dataset/processed/judgment_faiss_metadata.csv"
 
 
 def main():

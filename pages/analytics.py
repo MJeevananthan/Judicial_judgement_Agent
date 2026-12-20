@@ -21,10 +21,31 @@ TREND_DATA = pd.DataFrame({
 
 
 def _search_act(query):
-    # connect the legislative database here
+    # semantic search over indexed judgments citing the Act/Section
     if not query or not query.strip():
         return "Please enter an Act or Section."
-    return f"Search received: **{query.strip()}**. Legislative database API integration is pending."
+
+    from modules.rag_service import search_cases
+
+    try:
+        results = search_cases(query.strip(), top_k=5)
+    except Exception:
+        results = []
+
+    if not results:
+        return (
+            "No indexed judgments reference this Act or Section yet. "
+            "Build the FAISS index first (see the README run order)."
+        )
+
+    lines = [f"**Judgments referencing {query.strip()}:**", ""]
+    for r in results:
+        lines.append(
+            f"- **{r.get('case_number') or r.get('doc_id', 'Judgment')}** — "
+            f"{r.get('court_name', '')} ({r.get('judgment_date', '')})"
+        )
+
+    return "\n".join(lines)
 
 
 def create_analytics_page():

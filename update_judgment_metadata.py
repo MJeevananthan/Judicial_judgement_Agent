@@ -1,8 +1,8 @@
 import json
 import pandas as pd
 
-INPUT_FILE = r"data set/processed/judgment_chunks.jsonl"
-OUTPUT_FILE = r"data set/processed/judgment_faiss_metadata.csv"
+INPUT_FILE = r"dataset/processed/judgment_chunks.jsonl"
+OUTPUT_FILE = r"dataset/processed/judgment_faiss_metadata.csv"
 
 records = []
 

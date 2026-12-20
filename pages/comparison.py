@@ -75,17 +75,24 @@ def create_comparison_page():
                         elem_classes=["out-box"]
                     ))
 
-    # COMPARISON HANDLER  (connect the comparison backend here)
+    # COMPARISON HANDLER  (PDF extraction + Gemini comparative analysis)
     def compare_judgments(file_a, file_b, court1, court2):
+
+        from modules.comparison import compare_files
 
         if not file_a or not file_b:
             return "Please upload both judgment PDFs.", "", "", ""
 
-        pending = "Awaiting AI analysis."
-        return (
-            "✓ Both documents received. Backend comparison API integration is pending.",
-            pending, pending, pending
-        )
+        try:
+            status, similarities, differences, reasoning = compare_files(file_a, file_b)
+        except FileNotFoundError as exc:
+            return f"Upload error: {exc}", "", "", ""
+        except ValueError as exc:
+            return f"Document error: {exc}", "", "", ""
+        except Exception as exc:
+            return f"Comparison failed: {exc}", "", "", ""
+
+        return status, similarities, differences, reasoning
 
     compare_btn.click(
         fn=compare_judgments,

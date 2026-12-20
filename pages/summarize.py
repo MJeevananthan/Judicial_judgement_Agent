@@ -193,13 +193,23 @@ def create_summarize_page():
 
     def analyze_judgment(file, court, case_no, date, category):
 
+        from modules.rag_service import summarize_document
+
         if not file:
             return "Please upload a judgment PDF first.", render_summary()
 
+        try:
+            summary = summarize_document(file)
+        except FileNotFoundError as exc:
+            return f"Upload error: {exc}", render_summary(court, case_no, date, category)
+        except ValueError as exc:
+            return f"Document error: {exc}", render_summary(court, case_no, date, category)
+        except Exception as exc:
+            return f"Analysis failed: {exc}", render_summary(court, case_no, date, category)
+
         return (
-            "**Document received successfully.** Connect the judgment "
-            "analysis backend API to start actual AI processing.",
-            render_summary(court, case_no, date, category)
+            "Analysis complete — AI-generated summary is shown below.",
+            render_summary(court, case_no, date, category, summary)
         )
 
     pdf_file.change(

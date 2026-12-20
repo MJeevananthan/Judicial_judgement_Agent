@@ -72,8 +72,10 @@ def create_case_search_page():
 
         gr.Markdown("● Case law database connection pending.")
 
-    # SEARCH HANDLER  (connect the case-law database here)
+    # SEARCH HANDLER  (FAISS semantic search + metadata keyword fallback)
     def search_cases(query, court, category, year):
+
+        from modules.rag_service import search_cases as run_search
 
         if not query or not query.strip():
             return """
@@ -83,19 +85,40 @@ def create_case_search_page():
             </div>
             """
 
-        return f"""
-        <div class="empty-results">
-            <div class="empty-icon">{icon("search", 30, 1.6)}</div>
-            <h3>Search Interface Ready</h3>
-            <p>Your search query: <strong>{html.escape(query.strip())}</strong></p>
-            <p>
-                Court: {html.escape(court)}<br>
-                Category: {html.escape(category)}<br>
-                Year: {html.escape(year)}
-            </p>
-            <small>Connect the legal database API to retrieve actual judgments.</small>
-        </div>
-        """
+        try:
+            results = run_search(query.strip(), court=court, year=year, top_k=5)
+        except Exception:
+            results = []
+
+        if not results:
+            return """
+            <div class="empty-results">
+                <div class="empty-icon">{}</div>
+                <h3>No matching judgments found</h3>
+                <p>No indexed judgment matches this search yet. Build the FAISS
+                index first (see the README run order), then try again.</p>
+            </div>
+            """.format(icon("search", 30, 1.6))
+
+        cards = []
+        for r in results:
+            case_no = html.escape(str(r.get("case_number") or r.get("doc_id") or "Judgment"))
+            court_name = html.escape(str(r.get("court_name") or ""))
+            date_val = html.escape(str(r.get("judgment_date") or ""))
+            snippet = html.escape(" ".join(str(r.get("chunk_text") or "").split())[:300])
+            cards.append(f"""
+            <div class="summary-card">
+                <div class="summary-head">
+                    <div>
+                        <h3>{case_no}</h3>
+                        <p>{court_name} &nbsp;•&nbsp; {date_val}</p>
+                    </div>
+                </div>
+                <div class="summary-body"><p>{snippet}…</p></div>
+            </div>
+            """)
+
+        return '<div class="case-results">' + "".join(cards) + "</div>"
 
     gr.on(
         triggers=[search_btn.click, search_input.submit],

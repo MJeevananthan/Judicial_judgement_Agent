@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 from sentence_transformers import SentenceTransformer
 
-INPUT_FILE = r"data set/processed/judgment_chunks.jsonl"
-OUTPUT_EMBEDDINGS = r"data set/processed/judgment_embeddings.npy"
-OUTPUT_METADATA = r"data set/processed/judgment_embeddings_metadata.csv"
+INPUT_FILE = r"dataset/processed/judgment_chunks.jsonl"
+OUTPUT_EMBEDDINGS = r"dataset/processed/judgment_embeddings.npy"
+OUTPUT_METADATA = r"dataset/processed/judgment_embeddings_metadata.csv"
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 BATCH_SIZE = 32

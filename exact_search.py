@@ -1,7 +1,7 @@
 import pandas as pd
 import re
 
-METADATA_FILE = r"data set/processed/judgment_faiss_metadata.csv"
+METADATA_FILE = r"dataset/processed/judgment_faiss_metadata.csv"
 
 def normalize(value):
     if pd.isna(value):

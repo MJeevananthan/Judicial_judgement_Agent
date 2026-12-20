@@ -4,8 +4,8 @@ import pandas as pd
 import faiss
 from sentence_transformers import SentenceTransformer
 
-INDEX_FILE = r"data set/processed/judgment_faiss.index"
-METADATA_FILE = r"data set/processed/judgment_faiss_metadata.csv"
+INDEX_FILE = r"dataset/processed/judgment_faiss.index"
+METADATA_FILE = r"dataset/processed/judgment_faiss_metadata.csv"
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 

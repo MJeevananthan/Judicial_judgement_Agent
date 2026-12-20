@@ -167,17 +167,36 @@ def create_chatbot_page():
 
     def send_message(message, messages):
 
+        from modules.rag_service import answer_question
+
         messages = list(messages or initial_history())
 
         if not message or not message.strip():
             return "", messages, render_chat(messages)
 
         messages.append({"role": "user", "text": message.strip(), "time": _now()})
-        messages.append({"role": "bot", "text": BOT_REPLY, "time": _now()})
+
+        try:
+            result = answer_question(message.strip())
+            reply = result.get("answer") or BOT_REPLY
+            refs = result.get("results") or []
+            if refs:
+                cite = "\n".join(
+                    f"• {r.get('case_number') or r.get('doc_id', 'Judgment')} — "
+                    f"{r.get('court_name', '')} ({r.get('judgment_date', '')})"
+                    for r in refs[:3]
+                )
+                reply = f"{reply}\n\nReferences:\n{cite}"
+        except Exception:
+            reply = BOT_REPLY
+
+        messages.append({"role": "bot", "text": reply, "time": _now()})
 
         return "", messages, render_chat(messages)
 
     def receive_file(file, messages):
+
+        from modules.rag_service import summarize_document
 
         messages = list(messages or initial_history())
 
@@ -188,15 +207,17 @@ def create_chatbot_page():
         name = getattr(path, "name", str(path)).replace("\\", "/").split("/")[-1]
 
         messages.append({"role": "user", "text": f"Attached: {name}", "time": _now()})
-        messages.append({
-            "role": "bot",
-            "text": (
-                "Thank you, the judgment document was received. "
-                "Document analysis will be available once the backend "
-                "API is connected."
-            ),
-            "time": _now(),
-        })
+
+        try:
+            summary = summarize_document(path)
+        except Exception:
+            summary = (
+                "Thank you, the judgment document was received, but its "
+                "analysis could not be completed. Make sure the file is a "
+                "text-based PDF."
+            )
+
+        messages.append({"role": "bot", "text": summary, "time": _now()})
 
         return messages, render_chat(messages)
 
