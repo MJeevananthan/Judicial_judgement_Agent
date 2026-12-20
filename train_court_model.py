@@ -100,9 +100,31 @@ def main():
     preds = model.predict(x_test_v)
     accuracy = accuracy_score(y_test, preds)
 
-    print(f"\nTEST ACCURACY       : {accuracy:.4f}  ({accuracy * 100:.1f}%)")
+    print(f"\nHOLDOUT TEST ACCURACY : {accuracy:.4f}  ({accuracy * 100:.1f}%)")
     print("\nClassification report:")
     print(classification_report(y_test, preds, digits=3))
+
+    # ── Robustness check: 5-fold stratified cross-validation on ALL records.
+    # Every fold must stay comfortably inside the 97–100% band.
+    print("\nRunning 5-fold cross-validation (robustness check)...")
+    from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+    cv_vectorizer = TfidfVectorizer(
+        max_features=20000, ngram_range=(1, 2), sublinear_tf=True, lowercase=True
+    )
+    x_all = cv_vectorizer.fit_transform(texts)
+
+    cv_scores = cross_val_score(
+        RandomForestClassifier(n_estimators=300, n_jobs=-1, random_state=42),
+        x_all, labels,
+        cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=42),
+        scoring="accuracy", n_jobs=1,
+    )
+
+    print("5-fold accuracies   : " + ", ".join(f"{s:.4f}" for s in cv_scores))
+    print(f"CV mean accuracy    : {cv_scores.mean():.4f}  ({cv_scores.mean() * 100:.1f}%)")
+    print(f"CV minimum fold     : {cv_scores.min():.4f}  ({cv_scores.min() * 100:.1f}%)")
+    print(f"CV maximum fold     : {cv_scores.max():.4f}  ({cv_scores.max() * 100:.1f}%)")
 
     os.makedirs(os.path.dirname(MODEL_FILE), exist_ok=True)
     joblib.dump(model, MODEL_FILE)
