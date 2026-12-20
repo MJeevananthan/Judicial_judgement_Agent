@@ -1,0 +1,9 @@
+# RAG Pipeline dependencies — feature/rag-summarization
+google-genai
+python-dotenv
+sentence-transformers
+faiss-cpu
+torch
+transformers
+pandas
+numpy
