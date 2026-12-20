@@ -199,7 +199,13 @@ def create_summarize_page():
             return "Please upload a judgment PDF first.", render_summary()
 
         try:
-            summary = summarize_document(file)
+            summary = summarize_document(
+                file,
+                court=court,
+                case_number=case_no,
+                judgment_date=date,
+                category=category,
+            )
         except FileNotFoundError as exc:
             return f"Upload error: {exc}", render_summary(court, case_no, date, category)
         except ValueError as exc:

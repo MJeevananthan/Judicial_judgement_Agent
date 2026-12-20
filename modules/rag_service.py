@@ -242,15 +242,33 @@ def _keyword_search(query: str, court: str, year: str, top_k: int) -> list:
 #  Summarize an uploaded judgment
 # ──────────────────────────────────────────────
 
-def summarize_document(pdf_path: str) -> str:
+def summarize_document(pdf_path: str,
+                       court: str = None,
+                       case_number: str = None,
+                       judgment_date: str = None,
+                       category: str = None) -> str:
     """
     Extract text from an uploaded judgment PDF and summarize it with Gemini.
 
+    The UI-collected case details (court, case number, date, category) are
+    passed to the summarizer as authoritative metadata, so the summary names
+    the right court even when the judgment text cites other courts.
+
     Returns the summary text.
     """
-    from modules.pdf_utils import pdf_to_text
+    from modules.pdf_utils import pdf_to_text, detect_court
     from modules.summarization import generate_summary
 
     text = pdf_to_text(pdf_path)
 
-    return generate_summary(text)
+    if not court:
+        court = detect_court(text, str(pdf_path).rsplit("\\", 1)[-1].rsplit("/", 1)[-1])
+
+    meta = {
+        "court"         : court,
+        "case_number"   : case_number,
+        "judgment_date" : judgment_date,
+        "category"      : category,
+    }
+
+    return generate_summary(text, meta=meta)

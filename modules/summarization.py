@@ -12,10 +12,40 @@ client = genai.Client(api_key=api_key)
 import time
 from google.genai import errors
 
-def generate_summary(judgment_text):
+def generate_summary(judgment_text, meta=None):
+    """
+    Summarize a judgment.
+
+    meta (optional) may carry authoritative case details the UI collected:
+        {"court": ..., "case_number": ..., "judgment_date": ..., "category": ...}
+    These override anything the model might guess from the text.
+    """
+    meta = meta or {}
+
+    detail_lines = []
+    if meta.get("court"):
+        detail_lines.append(f"Court (authoritative, do not change): {meta['court']}")
+    if meta.get("case_number"):
+        detail_lines.append(f"Case number: {meta['case_number']}")
+    if meta.get("judgment_date"):
+        detail_lines.append(f"Judgment date: {meta['judgment_date']}")
+    if meta.get("category"):
+        detail_lines.append(f"Case category: {meta['category']}")
+
+    details_block = ""
+    if detail_lines:
+        details_block = (
+            "\nCase details provided by the user (authoritative):\n"
+            + "\n".join(detail_lines)
+            + "\nUse these details for the court name, case number and date. "
+            "Do NOT infer or change the court from the judgment text — even if "
+            "the text mentions other courts such as the Supreme Court, describe "
+            "this judgment as decided by the court given above.\n"
+        )
+
     prompt = f"""
     Summarize the following Indian court judgment.
-
+{details_block}
     Include:
     1. Case Background
     2. Main Legal Issues
