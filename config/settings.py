@@ -5,13 +5,13 @@ APP_TAGLINE = "Your Legal AI Companion"
 APP_MOTTO = "Ask. Learn. Understand."
 
 COURTS = [
-    "Supreme Court of India",
     "Madras High Court",
+    "Bombay High Court",
+    "Delhi High Court",
     "Karnataka High Court",
     "Kerala High Court",
     "Andhra Pradesh High Court",
-    "Delhi High Court",
-    "Bombay High Court",
+    "Supreme Court of India",
 ]
 
 CATEGORIES = ["Civil", "Criminal", "Constitutional", "Corporate"]

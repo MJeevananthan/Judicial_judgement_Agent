@@ -20,7 +20,11 @@ def _judgment_card(title, upload_label):
             elem_classes=["upload-zone"],
             type="filepath"
         )
-        court = gr.Dropdown(choices=COURTS, label="Court")
+        court = gr.Dropdown(
+            choices=["", *COURTS],
+            value="",
+            label="Court (optional)"
+        )
     return file, court
 
 

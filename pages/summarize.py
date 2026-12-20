@@ -97,8 +97,9 @@ def create_summarize_page():
 
             with gr.Row():
                 court = gr.Dropdown(
-                    choices=[*COURTS, "Other High Court"],
-                    label="Court"
+                    choices=["", *COURTS, "Other High Court"],
+                    value="",
+                    label="Court (optional — auto-detected from PDF)"
                 )
                 case_number = gr.Textbox(
                     label="Case Number",
