@@ -166,7 +166,15 @@ class RAGPipeline:
             f"The user asked: {question}\n\n"
             f"The following are relevant excerpts from Indian court judgments:\n\n"
             f"{context}\n\n"
-            f"Based only on the above excerpts, answer the user's question clearly."
+            "Answer the user's question in simple, clear English.\n"
+            "If the excerpts contain the answer (including specific sections, acts, "
+            "or legal principles the user asked about), base the answer on them and "
+            "mention the case numbers or courts they come from.\n"
+            "If the excerpts do not fully answer the question, still answer the "
+            "question accurately from established Indian law, and clearly add this "
+            "line at the end: 'Note: this part is general legal information, not "
+            "from the retrieved judgments.'\n"
+            "Never invent case citations or section numbers that do not exist."
         )
 
         answer = generate_summary(prompt_text)

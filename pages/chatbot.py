@@ -14,9 +14,8 @@ from config.settings import APP_NAME, DISCLAIMER
 # =====================================================================
 
 BOT_REPLY = (
-    "Your question has been received. The Legal AI backend "
-    "is not connected yet. Once the backend API is integrated, "
-    "I will provide a legal response with relevant references."
+    "Your question has been received, but the legal AI backend could not "
+    "process it right now. Please try sending the message again."
 )
 
 USER_AVATAR = (
@@ -178,7 +177,10 @@ def create_chatbot_page():
 
         try:
             result = answer_question(message.strip())
-            reply = result.get("answer") or BOT_REPLY
+            reply = result.get("answer") or (
+                "I could not generate an answer for that question. "
+                "Please try rephrasing it."
+            )
             refs = result.get("results") or []
             if refs:
                 cite = "\n".join(
@@ -187,8 +189,8 @@ def create_chatbot_page():
                     for r in refs[:3]
                 )
                 reply = f"{reply}\n\nReferences:\n{cite}"
-        except Exception:
-            reply = BOT_REPLY
+        except Exception as exc:
+            reply = f"AI backend error: {exc}"
 
         messages.append({"role": "bot", "text": reply, "time": _now()})
 

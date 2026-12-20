@@ -41,3 +41,7 @@ output/
 # App runtime data (user accounts, sessions)
 /data
 data/accounts.json
+
+# Local server logs
+*.log
+server.log

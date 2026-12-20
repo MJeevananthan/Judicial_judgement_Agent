@@ -37,9 +37,16 @@ def generate_summary(judgment_text):
             )
             return response.text
 
-        except errors.ServerError:
+        except errors.ServerError as exc:
             if attempt == 2:
-                raise
+                raise RuntimeError(f"Gemini server error after retries: {exc}") from exc
 
             print("Gemini server busy. Retrying...")
+            time.sleep(5)
+
+        except Exception as exc:
+            if attempt == 2:
+                raise RuntimeError(f"Gemini API failed after retries: {exc}") from exc
+
+            print(f"Gemini call failed ({exc}). Retrying...")
             time.sleep(5)

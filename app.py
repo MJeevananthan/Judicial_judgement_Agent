@@ -107,6 +107,19 @@ LOGOUT_JS = "() => { window.location.href = window.location.pathname; }"
 gr.set_static_paths(paths=[str(ASSETS_PATH)])
 auth.ensure_default_admin()
 
+# Preload the RAG backend (FAISS index + embedding model + Gemini client) in a
+# background thread so the first chat message does not pay the loading cost.
+import threading as _threading
+
+def _warm_backend():
+    try:
+        from modules.rag_service import warm_up
+        warm_up()
+    except Exception as exc:
+        print(f"[app] Backend warm-up skipped: {exc}")
+
+_threading.Thread(target=_warm_backend, daemon=True).start()
+
 with gr.Blocks(title=f"{APP_NAME} - Legal AI Assistant", fill_width=True) as demo:
 
     session = gr.State(None)   # {"username", "name", "role"} once signed in

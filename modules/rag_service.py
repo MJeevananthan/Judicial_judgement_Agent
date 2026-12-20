@@ -80,6 +80,26 @@ def get_rag():
 
 
 # ──────────────────────────────────────────────
+#  Warm-up (call once at app start for fast first reply)
+# ──────────────────────────────────────────────
+
+def warm_up():
+    """
+    Preload the FAISS index, metadata, embedding model and Gemini client.
+
+    Safe to call more than once and safe to run in a background thread.
+    """
+    try:
+        get_rag()
+        import modules.summarization  # loads .env + Gemini client
+        print("[rag_service] Warm-up complete — chatbot backend ready.")
+        return True
+    except Exception as exc:
+        print(f"[rag_service] Warm-up failed: {exc}")
+        return False
+
+
+# ──────────────────────────────────────────────
 #  Chatbot
 # ──────────────────────────────────────────────
 
