@@ -20,9 +20,16 @@ MODEL = "gemini-3.5-flash-lite"
 
 FINDINGS_PROMPT = """From the following Indian court judgment text, extract the key findings.
 
-Return ONLY a markdown bullet list (each bullet one short sentence, max 8
-bullets). Each bullet must state something the court actually held or found
-in this judgment. Do not add anything not present in the text.
+Deciding court (authoritative, never rename it): {court}
+
+Return ONLY a markdown bullet list of 4–6 bullets. Rules:
+- Each bullet is ONE short sentence, maximum 20 words.
+- Each bullet states one distinct holding, finding or legal conclusion of
+  the deciding court named above.
+- Do not repeat the case background, and do not restate another bullet in
+  different words.
+- Do not mention any other court as deciding this case.
+- Do not add anything not present in the text.
 
 Judgment:
 {judgment}
@@ -35,11 +42,14 @@ _CITATION_PATTERNS = [
     re.compile(r"\(?(\d{4})\)?\s*\(?\d*\)?\s*(SCC|SC|SCC\s*\(C\))\s*(\d+)", re.IGNORECASE),
     # AIR 2015 SC 123
     re.compile(r"\bAIR\s+\d{4}\s+[A-Z]*\s*\d+", re.IGNORECASE),
-    # Section 302 IPC / s. 37 NDPS Act / Section 483 BNSS / Section 439 of Cr.P.C.
-    re.compile(r"\b(?:Section|Sec\.?|S\.)\s*\d+[A-Z]*\s*(?:of\s+|of\s+the\s+)?"
-               r"(?:IPC|Cr\.?P\.?C|NDPS(?:\s+Act)?|BNSS|BSA|IT\s+Act|Hindu\s+Marriage\s+Act"
+    # Section 302 IPC / s. 37 NDPS Act / Section 483 BNSS / Section 439 of
+    # Cr.P.C. / Section 27(1)(d) of the Special Marriage Act
+    re.compile(r"\b(?:Section|Sec\.?|S\.)\s*\d+(?:\([A-Za-z0-9]{1,4}\))*[A-Z]*\s*"
+               r"(?:of\s+|of\s+the\s+)?"
+               r"(?:IPC|Cr\.?P\.?C|NDPS(?:\s+Act)?|BNSS|BSA|IT\s+Act"
+               r"|Special\s+Marriage\s+Act|Hindu\s+Marriage\s+Act|Hindu\s+Succession\s+Act"
                r"|Evidence\s+Act|Indian\s+Penal\s+Code|Code\s+of\s+Criminal\s+Procedure"
-               r"|Domestic\s+Violence\s+Act|Arms\s+Act)", re.IGNORECASE),
+               r"|Family\s+Courts\s+Act|Domestic\s+Violence\s+Act|Arms\s+Act)", re.IGNORECASE),
     # Article 21 of the Constitution
     re.compile(r"\bArticle\s+\d+[A-Z]*\s+of\s+the\s+Constitution", re.IGNORECASE),
 ]
@@ -53,9 +63,12 @@ _CASE_NAME = re.compile(
 _MAX_ROWS = 25
 
 
-def extract_key_findings(judgment_text: str) -> str:
+def extract_key_findings(judgment_text: str, court: str = None) -> str:
     """
     Extract key findings as a markdown bullet list.
+
+    When the deciding court is known it is shown as the first line and also
+    forced into the model prompt so bullets never misname the court.
 
     Returns a short error note if Gemini fails, so the tab never breaks.
     """
@@ -66,14 +79,21 @@ def extract_key_findings(judgment_text: str) -> str:
     if not text.strip():
         return "No judgment text available to extract findings."
 
-    prompt = FINDINGS_PROMPT.format(judgment=text)
+    court_name = (court or "").strip() or "not identified"
+
+    prompt = FINDINGS_PROMPT.format(
+        judgment=text, court=court_name if court else "identify from the text"
+    )
+
+    header = f"**Deciding court:** {court_name}\n\n" if court else ""
 
     for attempt in range(3):
         try:
             response = client.models.generate_content(
                 model=MODEL, contents=prompt
             )
-            return (response.text or "").strip() or "No key findings could be extracted."
+            body = (response.text or "").strip() or "No key findings could be extracted."
+            return header + body
 
         except errors.ServerError:
             if attempt == 2:
@@ -151,13 +171,23 @@ def extract_citations(pdf_path: str) -> list:
 
         for match in _CASE_NAME.finditer(page_text):
             citation = " ".join(match.group(1).split())
+
+            # Trim noisy suffixes the regex sometimes captures.
+            citation = re.sub(r"\s+(Anr\.?|Ors\.?)$", "", citation).strip()
+
+            left, _, right = citation.partition(" v. ") if " v. " in citation \
+                else citation.partition(" v.")
+            left  = left.strip()
+            right = right.strip()
+
+            # Keep only plausible case names: both sides at least two
+            # title-ish words, total 5–12 words.
+            if not (len(left.split()) >= 2 and len(right.split()) >= 2):
+                continue
             words = citation.split()
-            # Keep only plausible case names: 3–12 title-ish words and a 'v.'
-            if not (3 <= len(words) <= 12):
+            if not (5 <= len(words) <= 12):
                 continue
-            if not re.search(r"\bv\.?\s", citation):
-                continue
-            if len(citation) < 12 or len(citation) > 120:
+            if len(citation) < 15 or len(citation) > 120:
                 continue
             key = citation.lower()
             if key in seen:

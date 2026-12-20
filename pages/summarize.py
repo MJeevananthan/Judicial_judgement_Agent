@@ -239,9 +239,9 @@ def create_summarize_page():
             msg = f"Analysis failed: {exc}"
             return msg, render_summary(resolved_court, case_no, date, category), msg, empty_citations
 
-        # Key findings (Gemini) — degrade gracefully on failure.
+        # Key findings (Gemini) — distinct, concise, with the deciding court.
         try:
-            findings = extract_key_findings(text)
+            findings = extract_key_findings(text, court=resolved_court)
         except Exception as exc:
             findings = f"Key findings unavailable: {exc}"
 

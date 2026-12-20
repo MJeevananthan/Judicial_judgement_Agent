@@ -56,6 +56,10 @@ def generate_summary(judgment_text, meta=None):
     3. Court's Reasoning
     4. Final Judgment
 
+    Keep the ENTIRE summary under 220 words. Each section must be only 2–3
+    sentences. Do not repeat the same fact, phrase or holding in more than one
+    section — every section must add new information only.
+
     Use simple and clear English.
     Do not add information that is not present in the judgment.
 
