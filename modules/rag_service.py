@@ -258,8 +258,15 @@ def summarize_document(pdf_path: str,
     """
     from modules.pdf_utils import pdf_to_text, detect_court
     from modules.summarization import generate_summary
+    from modules.court_classifier import predict_court
 
     text = pdf_to_text(pdf_path)
+
+    # Court priority: user selection > trained Random Forest classifier >
+    # letterhead/filename detection. This keeps summaries from defaulting
+    # to the Supreme Court for High Court uploads.
+    if not court:
+        court = predict_court(text)
 
     if not court:
         court = detect_court(text, str(pdf_path).rsplit("\\", 1)[-1].rsplit("/", 1)[-1])

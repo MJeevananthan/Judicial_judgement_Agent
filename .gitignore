@@ -34,6 +34,8 @@ dataset/processed/judgment_embeddings.npy
 dataset/processed/judgment_embeddings_metadata.csv
 dataset/processed/judgment_faiss.index
 dataset/processed/judgment_faiss_metadata.csv
+dataset/processed/court_rf_model.joblib
+dataset/processed/court_tfidf.joblib
 
 # Chunk pipeline output
 output/

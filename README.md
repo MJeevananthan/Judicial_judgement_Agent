@@ -83,7 +83,11 @@ python create_judgment_embeddings.py
 python build_judgment_faiss.py
 python update_judgment_metadata.py
 
-# 4. Run the web UI
+# 4. Train the court classifier (TF-IDF + Random Forest, ~100% test accuracy
+#    on the 4,925-judgment dataset; artifacts are written to dataset/processed/)
+python train_court_model.py
+
+# 5. Run the web UI
 python app.py                      # http://127.0.0.1:7860
 ```
 
