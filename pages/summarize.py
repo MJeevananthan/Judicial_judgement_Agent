@@ -195,9 +195,10 @@ def create_summarize_page():
 
     def analyze_judgment(file, court, case_no, date, category):
 
-        from modules.pdf_utils  import pdf_to_text
-        from modules.rag_service import summarize_document
-        from modules.findings   import extract_key_findings, extract_citations
+        from modules.pdf_utils          import pdf_to_text, detect_court
+        from modules.court_classifier   import predict_court
+        from modules.summarization      import generate_summary
+        from modules.findings           import extract_key_findings, extract_citations
 
         empty_citations = []
 
@@ -208,13 +209,7 @@ def create_summarize_page():
             )
 
         try:
-            summary = summarize_document(
-                file,
-                court=court,
-                case_number=case_no,
-                judgment_date=date,
-                category=category,
-            )
+            text = pdf_to_text(file)
         except FileNotFoundError as exc:
             msg = f"Upload error: {exc}"
             return msg, render_summary(court, case_no, date, category), msg, empty_citations
@@ -225,9 +220,28 @@ def create_summarize_page():
             msg = f"Analysis failed: {exc}"
             return msg, render_summary(court, case_no, date, category), msg, empty_citations
 
+        # Resolve the deciding court: user selection > trained Random Forest
+        # classifier > letterhead/filename detection. The resolved court is
+        # shown in the result chips and forced into the summary.
+        filename = str(file).rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
+        resolved_court = court or predict_court(text) or detect_court(text, filename)
+
+        meta = {
+            "court"         : resolved_court,
+            "case_number"   : case_no,
+            "judgment_date" : date,
+            "category"      : category,
+        }
+
+        try:
+            summary = generate_summary(text, meta=meta)
+        except Exception as exc:
+            msg = f"Analysis failed: {exc}"
+            return msg, render_summary(resolved_court, case_no, date, category), msg, empty_citations
+
         # Key findings (Gemini) — degrade gracefully on failure.
         try:
-            findings = extract_key_findings(pdf_to_text(file))
+            findings = extract_key_findings(text)
         except Exception as exc:
             findings = f"Key findings unavailable: {exc}"
 
@@ -237,9 +251,11 @@ def create_summarize_page():
         except Exception:
             citations = empty_citations
 
+        court_note = resolved_court or "court not identified"
+
         return (
-            "Analysis complete — summary, key findings and citations extracted.",
-            render_summary(court, case_no, date, category, summary),
+            f"Analysis complete — deciding court identified as {court_note}.",
+            render_summary(resolved_court, case_no, date, category, summary),
             findings,
             citations,
         )

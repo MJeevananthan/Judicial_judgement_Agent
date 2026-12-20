@@ -40,7 +40,11 @@ def generate_summary(judgment_text, meta=None):
             + "\nUse these details for the court name, case number and date. "
             "Do NOT infer or change the court from the judgment text — even if "
             "the text mentions other courts such as the Supreme Court, describe "
-            "this judgment as decided by the court given above.\n"
+            "this judgment as decided by the court given above. "
+            "When a court is given above, the first sentence of 'Case "
+            "Background' must name that exact court, and the summary must "
+            "never call this judgment a Supreme Court judgment unless that "
+            "court is listed above.\n"
         )
 
     prompt = f"""

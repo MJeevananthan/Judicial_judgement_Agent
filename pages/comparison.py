@@ -84,7 +84,9 @@ def create_comparison_page():
             return "Please upload both judgment PDFs.", "", "", ""
 
         try:
-            status, similarities, differences, reasoning = compare_files(file_a, file_b)
+            status, similarities, differences, reasoning = compare_files(
+                file_a, file_b, court_a=court1, court_b=court2
+            )
         except FileNotFoundError as exc:
             return f"Upload error: {exc}", "", "", ""
         except ValueError as exc:
