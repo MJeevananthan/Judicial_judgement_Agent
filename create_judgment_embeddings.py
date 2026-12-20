@@ -10,7 +10,7 @@ OUTPUT_EMBEDDINGS = r"dataset/processed/judgment_embeddings.npy"
 OUTPUT_METADATA = r"dataset/processed/judgment_embeddings_metadata.csv"
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-BATCH_SIZE = 32
+BATCH_SIZE = 128
 
 
 def main():
