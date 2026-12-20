@@ -1,27 +1,35 @@
 # ─────────────────────────────────────────────
-# Judicial Judgment Agent — Requirements
+# Judicial Judgment Agent — Requirements (all modules)
 # ─────────────────────────────────────────────
 
-# Step 2: PDF Text Extraction
+# Preprocessing / PDF text extraction
 PyMuPDF>=1.23.0
+pypdf>=3.17.0
 
-# Step 7+: Embeddings (semantic search)
+# Embeddings (semantic search)
 sentence-transformers>=2.6.0
+transformers
+torch
 
-# Step 7+: Vector store (FAISS — CPU version)
+# Vector store (FAISS — CPU version)
 faiss-cpu>=1.7.4
 
-# Step 7+: Numerical operations
+# Numerical / data
 numpy>=1.26.0
+pandas
 
-# Step 7+: Progress bars
+# Progress bars
 tqdm>=4.66.0
 
-# Step 7+: API server
+# Gemini API (RAG summarization)
+google-genai
+python-dotenv
+
+# API server
 fastapi>=0.100.0
 uvicorn>=0.23.0
 
-# Step 7+: Data validation
+# Data validation
 pydantic>=2.0.0
 
 # Optional: OpenAI LLM integration
@@ -29,3 +37,6 @@ openai>=1.0.0
 
 # Optional: HTTP requests
 httpx>=0.25.0
+
+# Web UI (LEXORA AI)
+gradio

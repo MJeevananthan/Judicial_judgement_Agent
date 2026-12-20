@@ -29,6 +29,7 @@ data set/
 # Dataset — not committed (too large)
 dataset/processed/cleaned_judgments.jsonl
 dataset/processed/judgment_chunks.jsonl
+dataset/processed/judgment_embeddings.npy
 
 # App runtime data (user accounts, sessions)
 /data
