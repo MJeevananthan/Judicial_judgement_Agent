@@ -11,6 +11,8 @@ build/
 # Virtual environment
 venv/
 env/
+.venv/
+.env
 .env/
 
 # Pytest
@@ -21,6 +23,13 @@ env/
 
 # Large output files — too big for git
 output/processed_chunks.json
+data/
+data set/
 
 # Dataset — not committed (too large)
 dataset/processed/cleaned_judgments.jsonl
+dataset/processed/judgment_chunks.jsonl
+
+# App runtime data (user accounts, sessions)
+/data
+data/accounts.json
