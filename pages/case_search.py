@@ -70,7 +70,7 @@ def create_case_search_page():
 
         results = gr.HTML(EMPTY_STATE)
 
-        gr.Markdown("● Case law database connection pending.")
+        gr.Markdown("● Judgment index connected.")
 
     # SEARCH HANDLER  (FAISS semantic search + metadata keyword fallback)
     def search_cases(query, court, category, year):

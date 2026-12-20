@@ -134,11 +134,11 @@ def create_summarize_page():
             </div>
             <h3>Legal Intelligence Engine</h3>
             <p>
-                The interface is ready for document analysis.
-                Actual processing will begin after backend integration.
+                Connected to the Gemini summarization backend.
+                Upload a judgment PDF and press Analyse Judgment.
             </p>
             <div class="processing-line"><span></span></div>
-            <small>AWAITING AI BACKEND CONNECTION</small>
+            <small>AI BACKEND CONNECTED</small>
         </div>
         """)
 

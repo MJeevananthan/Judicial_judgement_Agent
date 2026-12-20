@@ -155,7 +155,7 @@ def create_chatbot_page():
             )
 
             gr.Markdown(
-                "● Backend connection pending",
+                "● AI backend connected",
                 elem_classes=["connection-status"]
             )
 

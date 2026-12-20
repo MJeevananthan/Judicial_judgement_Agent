@@ -126,7 +126,7 @@ def create_analytics_page():
 
         act_result = gr.Markdown("Search an Act or Section to view its analysis.")
 
-        gr.Markdown("● Analytics database connection pending.")
+        gr.Markdown("● Judgment analytics connected.")
 
     gr.on(
         triggers=[act_search_btn.click, act_search.submit],
