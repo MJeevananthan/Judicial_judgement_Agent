@@ -157,10 +157,12 @@ def create_summarize_page():
                 summary_output = gr.HTML(render_summary())
 
             with gr.Tab("Key Findings"):
-                gr.Markdown("Legal findings will appear here after analysis.")
+                findings_output = gr.Markdown(
+                    "Legal findings will appear here after analysis."
+                )
 
             with gr.Tab("Legal Citations"):
-                gr.Dataframe(
+                citations_output = gr.Dataframe(
                     headers=["Citation", "Page", "Paragraph"],
                     datatype=["str", "number", "number"],
                     value=[],
@@ -193,10 +195,17 @@ def create_summarize_page():
 
     def analyze_judgment(file, court, case_no, date, category):
 
+        from modules.pdf_utils  import pdf_to_text
         from modules.rag_service import summarize_document
+        from modules.findings   import extract_key_findings, extract_citations
+
+        empty_citations = []
 
         if not file:
-            return "Please upload a judgment PDF first.", render_summary()
+            return (
+                "Please upload a judgment PDF first.", render_summary(),
+                "Legal findings will appear here after analysis.", empty_citations,
+            )
 
         try:
             summary = summarize_document(
@@ -207,15 +216,32 @@ def create_summarize_page():
                 category=category,
             )
         except FileNotFoundError as exc:
-            return f"Upload error: {exc}", render_summary(court, case_no, date, category)
+            msg = f"Upload error: {exc}"
+            return msg, render_summary(court, case_no, date, category), msg, empty_citations
         except ValueError as exc:
-            return f"Document error: {exc}", render_summary(court, case_no, date, category)
+            msg = f"Document error: {exc}"
+            return msg, render_summary(court, case_no, date, category), msg, empty_citations
         except Exception as exc:
-            return f"Analysis failed: {exc}", render_summary(court, case_no, date, category)
+            msg = f"Analysis failed: {exc}"
+            return msg, render_summary(court, case_no, date, category), msg, empty_citations
+
+        # Key findings (Gemini) — degrade gracefully on failure.
+        try:
+            findings = extract_key_findings(pdf_to_text(file))
+        except Exception as exc:
+            findings = f"Key findings unavailable: {exc}"
+
+        # Legal citations (regex scan page by page).
+        try:
+            citations = extract_citations(file)
+        except Exception:
+            citations = empty_citations
 
         return (
-            "Analysis complete — AI-generated summary is shown below.",
-            render_summary(court, case_no, date, category, summary)
+            "Analysis complete — summary, key findings and citations extracted.",
+            render_summary(court, case_no, date, category, summary),
+            findings,
+            citations,
         )
 
     pdf_file.change(
@@ -227,7 +253,7 @@ def create_summarize_page():
     analyze_btn.click(
         fn=analyze_judgment,
         inputs=[pdf_file, court, case_number, judgment_date, case_category],
-        outputs=[status, summary_output]
+        outputs=[status, summary_output, findings_output, citations_output]
     )
 
     return page
