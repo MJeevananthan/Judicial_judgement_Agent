@@ -166,35 +166,63 @@ def create_chatbot_page():
 
     def send_message(message, messages):
 
-        from modules.rag_service import answer_question
-
         messages = list(messages or initial_history())
 
         if not message or not message.strip():
             return "", messages, render_chat(messages)
 
+        # Step 1 — show the user bubble and a typing indicator immediately,
+        # so the chat feels responsive while the backend works.
         messages.append({"role": "user", "text": message.strip(), "time": _now()})
+        messages.append({"role": "bot", "text": "● Typing…", "time": _now()})
+
+        return "", messages, render_chat(messages)
+
+    def _last_user_question(messages):
+        for msg in reversed(messages or []):
+            if msg.get("role") == "user":
+                return msg.get("text", "")
+        return ""
+
+    def _format_reply(result):
+        reply = result.get("answer") or (
+            "I could not generate an answer for that question. "
+            "Please try rephrasing it."
+        )
+        refs = result.get("results") or []
+        if refs:
+            cite = "\n".join(
+                f"• {r.get('case_number') or r.get('doc_id', 'Judgment')} — "
+                f"{r.get('court_name', '')} ({r.get('judgment_date', '')})"
+                for r in refs[:3]
+            )
+            reply = f"{reply}\n\nReferences:\n{cite}"
+        return reply
+
+    def finish_reply(messages):
+
+        from modules.rag_service import answer_question
+
+        messages = list(messages or [])
+
+        # Drop the typing indicator bubble before adding the real reply.
+        if messages and messages[-1].get("role") == "bot" \
+                and str(messages[-1].get("text", "")).startswith("● Typing"):
+            messages = messages[:-1]
+
+        question = _last_user_question(messages)
+
+        if not question:
+            return messages, render_chat(messages)
 
         try:
-            result = answer_question(message.strip())
-            reply = result.get("answer") or (
-                "I could not generate an answer for that question. "
-                "Please try rephrasing it."
-            )
-            refs = result.get("results") or []
-            if refs:
-                cite = "\n".join(
-                    f"• {r.get('case_number') or r.get('doc_id', 'Judgment')} — "
-                    f"{r.get('court_name', '')} ({r.get('judgment_date', '')})"
-                    for r in refs[:3]
-                )
-                reply = f"{reply}\n\nReferences:\n{cite}"
+            reply = _format_reply(answer_question(question))
         except Exception as exc:
             reply = f"AI backend error: {exc}"
 
         messages.append({"role": "bot", "text": reply, "time": _now()})
 
-        return "", messages, render_chat(messages)
+        return messages, render_chat(messages)
 
     def receive_file(file, messages):
 
@@ -232,6 +260,11 @@ def create_chatbot_page():
         fn=send_message,
         inputs=[message_input, history],
         outputs=[message_input, history, chat_view],
+        show_progress="hidden"
+    ).then(
+        fn=finish_reply,
+        inputs=[history],
+        outputs=[history, chat_view],
         show_progress="hidden"
     ).then(fn=None, js=SCROLL_JS)
 
